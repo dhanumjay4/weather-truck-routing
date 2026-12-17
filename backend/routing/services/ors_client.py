@@ -1,5 +1,8 @@
 """OpenRouteService client: geocoding and alternative route generation.
 
+HeiGIT unified API layout (since api.openrouteservice.org was retired):
+  directions: {base}/openrouteservice/v2/directions/{profile}/geojson
+  geocoding:  {base}/pelias/v1/search
 Docs: https://openrouteservice.org/dev/#/api-docs
 """
 import logging
@@ -15,6 +18,8 @@ from .geo import haversine_miles
 
 logger = logging.getLogger(__name__)
 
+GEOCODE_PATH = "/pelias/v1/search"
+DIRECTIONS_PATH = "/openrouteservice/v2/directions/{profile}/geojson"
 LAT_LON_PATTERN = re.compile(r"^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$")
 MAX_ROUTES = 3
 
@@ -67,8 +72,9 @@ class ORSClient:
         except ValueError:
             detail = response.text[:200]
         if response.status_code in (401, 403):
+            suffix = f": {detail}" if detail else ""
             raise UpstreamServiceError(
-                "OpenRouteService rejected the API key (check ORS_API_KEY)",
+                f"OpenRouteService rejected the API key (check ORS_API_KEY){suffix}",
                 service="openrouteservice",
                 status_code=response.status_code,
             )
@@ -98,7 +104,7 @@ class ORSClient:
 
         response = self._request(
             "GET",
-            f"{self.base_url}/geocode/search",
+            f"{self.base_url}{GEOCODE_PATH}",
             params={"api_key": self.api_key, "text": query, "size": 1},
         )
         self._raise_for_status(response)
@@ -175,7 +181,7 @@ class ORSClient:
             }
         response = self._request(
             "POST",
-            f"{self.base_url}/v2/directions/{profile}/geojson",
+            f"{self.base_url}{DIRECTIONS_PATH.format(profile=profile)}",
             json=body,
             headers={"Authorization": self.api_key, "Accept": "application/geo+json"},
         )

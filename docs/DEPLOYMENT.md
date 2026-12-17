@@ -57,7 +57,8 @@ The manual per-platform steps below are equivalent if you prefer to create the s
 | `DJANGO_DEBUG` | `false` |
 | `DJANGO_ALLOWED_HOSTS` | `your-backend.onrender.com` |
 | `CORS_ALLOWED_ORIGINS` | `https://your-frontend.vercel.app` |
-| `ORS_API_KEY` | your OpenRouteService token |
+| `ORS_API_KEY` | your OpenRouteService token (from https://account.heigit.org/) |
+| `ORS_BASE_URL` | `https://api.heigit.org` |
 | `ORS_PROFILE` | `driving-hgv` |
 | `ORS_FALLBACK_PROFILE` | `driving-car` |
 | `OPEN_METEO_BASE_URL` | `https://api.open-meteo.com` |

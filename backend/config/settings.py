@@ -89,7 +89,7 @@ CACHES = {
 
 # ---- Upstream services -----------------------------------------------------
 ORS_API_KEY = os.environ.get("ORS_API_KEY", "")
-ORS_BASE_URL = os.environ.get("ORS_BASE_URL", "https://api.openrouteservice.org")
+ORS_BASE_URL = os.environ.get("ORS_BASE_URL", "https://api.heigit.org")
 ORS_PROFILE = os.environ.get("ORS_PROFILE", "driving-hgv")
 ORS_FALLBACK_PROFILE = os.environ.get("ORS_FALLBACK_PROFILE", "driving-car")
 

@@ -25,6 +25,8 @@ services:
           envVarKey: RENDER_EXTERNAL_URL
       - key: ORS_API_KEY
         sync: false
+      - key: ORS_BASE_URL
+        value: https://api.heigit.org
       - key: ORS_PROFILE
         value: driving-hgv
       - key: ORS_FALLBACK_PROFILE

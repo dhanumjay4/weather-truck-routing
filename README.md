@@ -102,7 +102,7 @@ python -m venv .venv
 pip install -r requirements.txt
 
 cp .env.example .env
-# Edit .env and set ORS_API_KEY (free key: https://openrouteservice.org/dev/#/signup)
+# Edit .env and set ORS_API_KEY (free token: https://account.heigit.org/)
 # Open-Meteo needs no key.
 
 python manage.py check
@@ -367,6 +367,10 @@ Final checkpoint risk = highest applicable risk from wind, rain, snow and load r
    times on 429/5xx/timeouts; all calls have explicit timeouts.
 6. **Units.** Wind is requested natively in mph; rain (mm/hr) is divided by 25.4 and snowfall (cm/hr) by 2.54 to give
    inches/hour.
+7. **ORS host (HeiGIT unified API).** `api.openrouteservice.org` was retired on 2026-11-24. The client now targets
+   `ORS_BASE_URL=https://api.heigit.org` with HeiGIT's service-prefixed paths: directions at
+   `/openrouteservice/v2/directions/{profile}/geojson` and Pelias geocoding at `/pelias/v1/search`. Existing tokens and
+   quotas work unchanged on the new host (`ORS_API_KEY`), and tokens are managed at https://account.heigit.org/.
 
 ---
 
