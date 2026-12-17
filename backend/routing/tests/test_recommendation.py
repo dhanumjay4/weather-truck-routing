@@ -166,8 +166,9 @@ class RouteAnalysisTests(SimpleTestCase):
              "weather": {"available": True, "wind_mph": 10.0, "rain_in_hr": 0.0, "snow_in_hr": 0.0}},
         ]
         analysis = analyze_route(_route(cps), truck_load_lb=20000)["analysis"]
-        self.assertEqual(analysis["low_risk_miles"], 40.0)
-        self.assertEqual(analysis["high_risk_miles"], 60.0)
+        # segment_miles is the distance to the next checkpoint (cp1: 0->60 low, cp2: 60->100 high)
+        self.assertEqual(analysis["low_risk_miles"], 60.0)
+        self.assertEqual(analysis["high_risk_miles"], 40.0)
 
 
 class RecommendationPriorityTests(SimpleTestCase):

@@ -1,5 +1,23 @@
 """DRF serializers: request validation for all API endpoints."""
+from datetime import datetime
+
 from rest_framework import serializers
+
+
+class AwareDateTimeField(serializers.DateTimeField):
+    """DateTimeField that rejects naive ISO-8601 input instead of assuming UTC."""
+
+    def to_internal_value(self, value):
+        if isinstance(value, str):
+            try:
+                parsed = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+            except ValueError:
+                parsed = None
+            if parsed is not None and parsed.tzinfo is None:
+                raise serializers.ValidationError(
+                    "departure_datetime must include a timezone offset (ISO 8601, e.g. 2026-12-17T08:00:00Z)."
+                )
+        return super().to_internal_value(value)
 
 REQUIRED_ANALYSIS_FIELDS = (
     "has_no_travel",
@@ -17,16 +35,9 @@ REQUIRED_ANALYSIS_FIELDS = (
 class TripInputSerializer(serializers.Serializer):
     origin = serializers.CharField(min_length=2, max_length=200, trim_whitespace=True)
     destination = serializers.CharField(min_length=2, max_length=200, trim_whitespace=True)
-    departure_datetime = serializers.DateTimeField()
+    departure_datetime = AwareDateTimeField()
     truck_load_lb = serializers.FloatField(min_value=1, max_value=200000)
     checkpoint_interval_miles = serializers.ChoiceField(choices=[10, 25, 50], default=25)
-
-    def validate_departure_datetime(self, value):
-        if value.tzinfo is None:
-            raise serializers.ValidationError(
-                "departure_datetime must include a timezone offset (ISO 8601, e.g. 2026-12-17T08:00:00Z)."
-            )
-        return value
 
     def validate(self, attrs):
         if attrs["origin"].strip().lower() == attrs["destination"].strip().lower():
