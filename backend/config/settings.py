@@ -93,6 +93,10 @@ ORS_BASE_URL = os.environ.get("ORS_BASE_URL", "https://api.heigit.org")
 ORS_PROFILE = os.environ.get("ORS_PROFILE", "driving-hgv")
 ORS_FALLBACK_PROFILE = os.environ.get("ORS_FALLBACK_PROFILE", "driving-car")
 
+# Keyless OpenStreetMap fallback used when ORS has no usable key / rejects it.
+OSRM_BASE_URL = os.environ.get("OSRM_BASE_URL", "https://router.project-osrm.org")
+NOMINATIM_BASE_URL = os.environ.get("NOMINATIM_BASE_URL", "https://nominatim.openstreetmap.org")
+
 OPEN_METEO_BASE_URL = os.environ.get("OPEN_METEO_BASE_URL", "https://api.open-meteo.com")
 
 WEATHER_CACHE_TTL_SECONDS = int(os.environ.get("WEATHER_CACHE_TTL_SECONDS", "900"))

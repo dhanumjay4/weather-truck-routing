@@ -44,6 +44,7 @@ weather-truck-routing/
 │       ├── services/
 │       │   ├── geo.py           # Haversine + checkpoint interpolation
 │       │   ├── ors_client.py    # OpenRouteService: geocode + 3 routes (+ detour fallback)
+│       │   ├── osrm_client.py   # Keyless OSM fallback: Nominatim + OSRM (same interface)
 │       │   ├── weather_client.py# Open-Meteo client, caching, arrival-time series
 │       │   ├── risk_engine.py   # Exact wind/rain/snow + load thresholds
 │       │   ├── route_analyzer.py# Distance-weighted analysis + recommendation
@@ -53,6 +54,8 @@ weather-truck-routing/
 │           ├── test_checkpoints.py
 │           ├── test_weather.py
 │           ├── test_recommendation.py
+│           ├── test_ors_client.py
+│           ├── test_fallback.py
 │           └── test_api.py
 └── frontend/
     ├── package.json
@@ -371,6 +374,12 @@ Final checkpoint risk = highest applicable risk from wind, rain, snow and load r
    `ORS_BASE_URL=https://api.heigit.org` with HeiGIT's service-prefixed paths: directions at
    `/openrouteservice/v2/directions/{profile}/geojson` and Pelias geocoding at `/pelias/v1/search`. Existing tokens and
    quotas work unchanged on the new host (`ORS_API_KEY`), and tokens are managed at https://account.heigit.org/.
+8. **Keyless fallback (OSRM + Nominatim).** If ORS is unusable — `ORS_API_KEY` missing or still the placeholder, key
+   rejected (401/403), quota exceeded (429), or endpoint missing (404/410) — the pipeline transparently falls back to
+   public OpenStreetMap services: Nominatim for geocoding and the OSRM demo server for routing
+   (`profile_used: "osrm-driving"`), reusing the same detour logic so three real routes are still returned. Validation
+   errors such as an unknown place are not masked by the fallback. Set `OSRM_BASE_URL` / `NOMINATIM_BASE_URL` to point
+   at self-hosted instances; once a valid `ORS_API_KEY` is configured, ORS is used automatically.
 
 ---
 

@@ -22,10 +22,14 @@ GEOCODE_PATH = "/pelias/v1/search"
 DIRECTIONS_PATH = "/openrouteservice/v2/directions/{profile}/geojson"
 LAT_LON_PATTERN = re.compile(r"^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$")
 MAX_ROUTES = 3
+PLACEHOLDER_API_KEYS = {"", "your_openrouteservice_api_key_here"}
 
 
 class ORSClient:
     """Thin client around the OpenRouteService REST API."""
+
+    provider_name = "OpenRouteService"
+    provider_key = "openrouteservice"
 
     def __init__(self, api_key=None, base_url=None, profile=None, timeout=None):
         self.api_key = api_key if api_key is not None else settings.ORS_API_KEY
@@ -43,19 +47,19 @@ class ORSClient:
             except requests.Timeout as exc:
                 if attempt == attempts - 1:
                     raise UpstreamServiceError(
-                        "OpenRouteService request timed out", service="openrouteservice"
+                        f"{self.provider_name} request timed out", service=self.provider_key
                     ) from exc
                 continue
             except requests.RequestException as exc:
                 raise UpstreamServiceError(
-                    f"Could not reach OpenRouteService: {exc}", service="openrouteservice"
+                    f"Could not reach {self.provider_name}: {exc}", service=self.provider_key
                 ) from exc
             # Retry only transient throttling / server errors.
             if response.status_code in (429, 500, 502, 503, 504) and attempt < attempts - 1:
                 time.sleep(0.6 * (attempt + 1))
                 continue
             return response
-        raise UpstreamServiceError("OpenRouteService request failed", service="openrouteservice")
+        raise UpstreamServiceError(f"{self.provider_name} request failed", service=self.provider_key)
 
     @staticmethod
     def _raise_for_status(response):
@@ -85,6 +89,9 @@ class ORSClient:
         )
 
     # ---- Public API --------------------------------------------------------
+    def _has_api_key(self):
+        return (self.api_key or "").strip() not in PLACEHOLDER_API_KEYS
+
     def geocode(self, query):
         """Resolve a free-text place name (or 'lat,lon') to {label, lat, lon}."""
         match = LAT_LON_PATTERN.match(query or "")
@@ -97,7 +104,7 @@ class ORSClient:
                 )
             return {"label": f"{lat:.4f}, {lon:.4f}", "lat": lat, "lon": lon}
 
-        if not self.api_key:
+        if not self._has_api_key():
             raise UpstreamServiceError(
                 "ORS_API_KEY is not configured on the server", service="openrouteservice"
             )
@@ -128,7 +135,7 @@ class ORSClient:
         (common for long or sparse routes), real detour routes are fetched by routing
         through a perpendicular via-point left and right of the direct corridor.
         """
-        if not self.api_key:
+        if not self._has_api_key():
             raise UpstreamServiceError(
                 "ORS_API_KEY is not configured on the server", service="openrouteservice"
             )

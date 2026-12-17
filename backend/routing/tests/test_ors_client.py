@@ -98,3 +98,13 @@ class ORSClientEndpointTests(SimpleTestCase):
         self.assertEqual(ctx.exception.status_code, 403)
         self.assertIn("rejected the API key", str(ctx.exception))
         self.assertIn("Access to this API has been disallowed", str(ctx.exception))
+
+    @patch.object(requests.Session, "request")
+    def test_placeholder_key_is_treated_as_not_configured_without_a_network_call(self, request):
+        client = ORSClient(api_key="your_openrouteservice_api_key_here")
+
+        with self.assertRaises(UpstreamServiceError) as ctx:
+            client.geocode("Chicago, IL")
+
+        self.assertIn("not configured", str(ctx.exception))
+        request.assert_not_called()
